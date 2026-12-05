@@ -1,0 +1,1036 @@
+openapi: 3.0.3
+info:
+  title: SGAC - API del servicio de Postulaciones
+  version: 1.0.0
+  description: |
+    Contrato REST del servicio de **Postulaciones** del Sistema de Gestión de Ayudantías de Cátedra (SGAC) de la UTEQ.
+    Postulaciones es el servicio que atiende el proceso central del negocio: la publicación de convocatorias,
+    el envío de postulaciones, la revisión de los documentos adjuntos y la consulta del estado de cada postulación
+    (RF-01, RF-02, RF-04 y RF-05a, según ADR-003 y el acuerdo técnico de E2).
+
+    **Acceso.** Los clientes web y móvil llaman al API Gateway, que es la única entrada del SGAC. El gateway valida
+    el JWT, aplica la cuota de solicitudes y reenvía la solicitud sin cambiar la ruta ni la cabecera `Authorization`.
+    Postulaciones vuelve a validar el token y comprueba el rol de cada operación.
+
+    **Autenticación.** Todas las rutas `/api/v1/**` exigen un token de acceso emitido por Keycloak (realm `sgac`).
+    En el entorno local se obtiene con `POST /auth/realms/sgac/protocol/openid-connect/token` a través del gateway.
+    Las rutas públicas del SGAC (`/auth/**` y `/actuator/health`) no forman parte de este contrato.
+
+    **Convenciones.** Recursos en plural, JSON en camelCase, fechas ISO 8601 en UTC, `201` con cabecera `Location`
+    en las creaciones y paginación con `page` (desde 0) y `size` (20 por defecto, 100 como máximo).
+
+    **Errores.** Todas las respuestas de error usan el mismo esquema `Problema` (RFC 9457, `application/problem+json`).
+    Los errores de validación agregan la lista `errores` con el campo y el mensaje de cada problema.
+
+    **Estado de implementación.** `listarConvocatorias`, `publicarConvocatoria`, `enviarPostulacion` y
+    `consultarPostulacion` están implementadas en la PoC de E2 (`src/postulaciones/`). `consultarConvocatoria`,
+    `listarPostulacionesDeConvocatoria` y `registrarRevisionDocumento` se implementan en la PE-U2 (Semana 7).
+  contact:
+    name: SANCHEZ VERA DARWIN JOEL
+    url: https://github.com/DarwinDevCode/AD_TA-PFC-E1
+servers:
+  - url: http://localhost:8080
+    description: API Gateway en el entorno local de Docker Compose. Al desplegar, se reemplaza por la URL pública con TLS.
+tags:
+  - name: Convocatorias
+    description: Publicación y consulta de convocatorias a ayudantías de cátedra (RF-01).
+  - name: Postulaciones
+    description: Envío y consulta de postulaciones de los estudiantes (RF-02, RF-05a).
+  - name: Revisión de documentos
+    description: Revisión de los documentos adjuntos por la coordinación de carrera (RF-04).
+security:
+  - bearerJWT: []
+paths:
+  /api/v1/convocatorias:
+    get:
+      tags: [Convocatorias]
+      operationId: listarConvocatorias
+      summary: Listar convocatorias
+      description: |
+        Devuelve las convocatorias publicadas, ordenadas por fecha de inicio. Permite al estudiante conocer la
+        asignatura, los requisitos, los cupos y el plazo de postulación.
+
+        **Rol:** cualquier usuario autenticado. **Requisito:** RF-01.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de convocatorias.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaConvocatorias'
+              example:
+                contenido:
+                  - id: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                    asignatura: Aplicaciones Distribuidas
+                    requisitos:
+                      - Matrícula regular en el periodo vigente
+                      - Nota mínima de 8,00 en la asignatura
+                      - Promedio general superior al promedio de la carrera
+                    cupos: 2
+                    fechaInicio: '2026-12-07T13:00:00Z'
+                    fechaFin: '2026-12-12T04:59:59Z'
+                  - id: 8d3b6f12-4e7a-4c59-b1d8-0f2a9c6e5b74
+                    asignatura: Estructuras de Datos
+                    requisitos:
+                      - Matrícula regular en el periodo vigente
+                      - Nota mínima de 8,00 en la asignatura
+                    cupos: 1
+                    fechaInicio: '2026-12-07T13:00:00Z'
+                    fechaFin: '2026-12-12T04:59:59Z'
+                pagina: 0
+                tamano: 20
+                totalElementos: 2
+                totalPaginas: 1
+        '400':
+          description: Parámetros de paginación fuera de rango.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: El cuerpo o los parámetros no son válidos.
+                instance: /api/v1/convocatorias
+                errores:
+                  - campo: size
+                    mensaje: Comprueba el formato y el rango.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+    post:
+      tags: [Convocatorias]
+      operationId: publicarConvocatoria
+      summary: Publicar una convocatoria
+      description: |
+        Registra una convocatoria con su asignatura, requisitos, cupos y plazo. La fecha de fin debe ser posterior
+        a la de inicio. Una convocatoria incompleta se rechaza con la lista de campos que faltan.
+
+        **Rol:** coordinador. **Requisito:** RF-01.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaConvocatoria'
+            examples:
+              convocatoriaCompleta:
+                summary: Convocatoria completa (201)
+                value:
+                  asignatura: Aplicaciones Distribuidas
+                  requisitos:
+                    - Matrícula regular en el periodo vigente
+                    - Nota mínima de 8,00 en la asignatura
+                    - Promedio general superior al promedio de la carrera
+                  cupos: 2
+                  fechaInicio: '2026-12-07T13:00:00Z'
+                  fechaFin: '2026-12-12T04:59:59Z'
+              convocatoriaInvalida:
+                summary: Cupos en cero y plazo invertido (400)
+                value:
+                  asignatura: Aplicaciones Distribuidas
+                  requisitos:
+                    - Matrícula regular en el periodo vigente
+                  cupos: 0
+                  fechaInicio: '2026-12-12T04:59:59Z'
+                  fechaFin: '2026-12-07T13:00:00Z'
+      responses:
+        '201':
+          description: Convocatoria publicada.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convocatoria'
+              example:
+                id: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                asignatura: Aplicaciones Distribuidas
+                requisitos:
+                  - Matrícula regular en el periodo vigente
+                  - Nota mínima de 8,00 en la asignatura
+                  - Promedio general superior al promedio de la carrera
+                cupos: 2
+                fechaInicio: '2026-12-07T13:00:00Z'
+                fechaFin: '2026-12-12T04:59:59Z'
+        '400':
+          description: Faltan campos obligatorios o el plazo no es válido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Revisa los campos de la solicitud.
+                instance: /api/v1/convocatorias
+                errores:
+                  - campo: cupos
+                    mensaje: debe ser mayor que 0
+                  - campo: periodoValido
+                    mensaje: La fecha de fin debe ser posterior a la de inicio.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /api/v1/convocatorias/{convocatoriaId}:
+    get:
+      tags: [Convocatorias]
+      operationId: consultarConvocatoria
+      summary: Consultar una convocatoria
+      description: |
+        Devuelve el detalle de una convocatoria para que el estudiante revise sus requisitos y su plazo antes
+        de postular.
+
+        **Rol:** cualquier usuario autenticado. **Requisito:** RF-01.
+      parameters:
+        - $ref: '#/components/parameters/ConvocatoriaId'
+      responses:
+        '200':
+          description: Convocatoria encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convocatoria'
+              example:
+                id: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                asignatura: Aplicaciones Distribuidas
+                requisitos:
+                  - Matrícula regular en el periodo vigente
+                  - Nota mínima de 8,00 en la asignatura
+                  - Promedio general superior al promedio de la carrera
+                cupos: 2
+                fechaInicio: '2026-12-07T13:00:00Z'
+                fechaFin: '2026-12-12T04:59:59Z'
+        '400':
+          description: El identificador de la convocatoria no es un UUID válido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: El cuerpo o los parámetros no son válidos.
+                instance: /api/v1/convocatorias/convocatoria-1
+                errores:
+                  - campo: convocatoriaId
+                    mensaje: Comprueba el formato y el rango.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: La convocatoria no existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Convocatoria inexistente.
+                instance: /api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /api/v1/convocatorias/{convocatoriaId}/postulaciones:
+    get:
+      tags: [Revisión de documentos]
+      operationId: listarPostulacionesDeConvocatoria
+      summary: Listar las postulaciones de una convocatoria
+      description: |
+        Devuelve las postulaciones recibidas en una convocatoria, ordenadas por fecha de registro, con sus
+        documentos y el resultado de revisión de cada uno. La coordinación la usa para revisar los anexos.
+
+        **Rol:** coordinador. **Requisito:** RF-04.
+      parameters:
+        - $ref: '#/components/parameters/ConvocatoriaId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de postulaciones de la convocatoria.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaPostulaciones'
+              example:
+                contenido:
+                  - id: 57021344-bbc4-4fd0-841c-e73b5b22a108
+                    convocatoriaId: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                    estudianteId: e6bbf69b-beba-4ad9-a2f9-bfa532ec4970
+                    documentos:
+                      - id: d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16
+                        nombre: Solicitud de ayudantía
+                        referencia: solicitud-ayudantia.pdf
+                      - id: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+                        nombre: Aval del docente de la asignatura
+                        referencia: aval-docente.pdf
+                    estado: ENVIADA
+                    validacion: VALIDADA
+                    fechaRegistro: '2026-12-09T15:42:10Z'
+                pagina: 0
+                tamano: 20
+                totalElementos: 1
+                totalPaginas: 1
+        '400':
+          description: Identificador mal formado o parámetros de paginación fuera de rango.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: El cuerpo o los parámetros no son válidos.
+                instance: /api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones
+                errores:
+                  - campo: page
+                    mensaje: Comprueba el formato y el rango.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: La convocatoria no existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Convocatoria inexistente.
+                instance: /api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98/postulaciones
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /api/v1/postulaciones:
+    post:
+      tags: [Postulaciones]
+      operationId: enviarPostulacion
+      summary: Enviar una postulación
+      description: |
+        Registra la postulación del estudiante autenticado a una convocatoria abierta, con los documentos
+        requeridos. El estudiante se toma del claim `sub` del token. La postulación queda en estado `ENVIADA`
+        con la validación académica `PENDIENTE` hasta que Elegibilidad responda (RF-03, RNF-04).
+        Solo se admite una postulación por estudiante y convocatoria.
+
+        **Rol:** estudiante. **Requisito:** RF-02.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaPostulacion'
+            examples:
+              postulacionCompleta:
+                summary: Postulación con los documentos requeridos (201)
+                value:
+                  convocatoriaId: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                  documentos:
+                    - nombre: Solicitud de ayudantía
+                      referencia: solicitud-ayudantia.pdf
+                    - nombre: Aval del docente de la asignatura
+                      referencia: aval-docente.pdf
+              postulacionSinDocumentos:
+                summary: Postulación sin documentos (400)
+                value:
+                  convocatoriaId: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                  documentos: []
+      responses:
+        '201':
+          description: Postulación recibida.
+          headers:
+            Location:
+              $ref: '#/components/headers/Location'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 57021344-bbc4-4fd0-841c-e73b5b22a108
+                convocatoriaId: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                estudianteId: e6bbf69b-beba-4ad9-a2f9-bfa532ec4970
+                documentos:
+                  - id: d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16
+                    nombre: Solicitud de ayudantía
+                    referencia: solicitud-ayudantia.pdf
+                  - id: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+                    nombre: Aval del docente de la asignatura
+                    referencia: aval-docente.pdf
+                estado: ENVIADA
+                validacion: PENDIENTE
+                fechaRegistro: '2026-12-09T15:42:10Z'
+        '400':
+          description: Falta la convocatoria o la lista de documentos está vacía.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Revisa los campos de la solicitud.
+                instance: /api/v1/postulaciones
+                errores:
+                  - campo: documentos
+                    mensaje: no debe estar vacío
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: La convocatoria indicada no existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Convocatoria inexistente.
+                instance: /api/v1/postulaciones
+        '409':
+          description: El estudiante ya tiene una postulación en esa convocatoria; se conserva la original.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Conflict
+                status: 409
+                detail: La postulación ya existe.
+                instance: /api/v1/postulaciones
+        '422':
+          description: La convocatoria no está dentro de su plazo de postulación.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Unprocessable Entity
+                status: 422
+                detail: La convocatoria está fuera de plazo.
+                instance: /api/v1/postulaciones
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /api/v1/postulaciones/{postulacionId}:
+    get:
+      tags: [Postulaciones]
+      operationId: consultarPostulacion
+      summary: Consultar el estado de una postulación
+      description: |
+        Devuelve el último estado registrado de la postulación, el resultado de la validación académica y las
+        observaciones de cada documento revisado. Solo la consulta su titular o un coordinador.
+
+        **Rol:** estudiante titular o coordinador. **Requisito:** RF-05a (y la consulta de observaciones de RF-04).
+      parameters:
+        - $ref: '#/components/parameters/PostulacionId'
+      responses:
+        '200':
+          description: Postulación encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Postulacion'
+              example:
+                id: 57021344-bbc4-4fd0-841c-e73b5b22a108
+                convocatoriaId: 1ca8f327-73fc-4166-a092-36c3d29c9511
+                estudianteId: e6bbf69b-beba-4ad9-a2f9-bfa532ec4970
+                documentos:
+                  - id: d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16
+                    nombre: Solicitud de ayudantía
+                    referencia: solicitud-ayudantia.pdf
+                    revision:
+                      resultado: APROBADO
+                      revisorId: 3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94
+                      fechaRevision: '2026-12-14T16:20:00Z'
+                  - id: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+                    nombre: Aval del docente de la asignatura
+                    referencia: aval-docente.pdf
+                    revision:
+                      resultado: OBSERVADO
+                      observacion: El aval no tiene la firma del docente. Adjunta el documento firmado.
+                      revisorId: 3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94
+                      fechaRevision: '2026-12-14T16:25:30Z'
+                estado: ENVIADA
+                validacion: VALIDADA
+                fechaRegistro: '2026-12-09T15:42:10Z'
+        '400':
+          $ref: '#/components/responses/IdentificadorInvalido'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: El usuario no es el titular de la postulación ni coordinador.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Forbidden
+                status: 403
+                detail: No puedes consultar esta postulación.
+                instance: /api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108
+        '404':
+          description: La postulación no existe.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Postulación inexistente.
+                instance: /api/v1/postulaciones/c4b9e7a2-1d3f-4a68-9e0b-7f5c2a8d6e31
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+  /api/v1/postulaciones/{postulacionId}/documentos/{documentoId}/revision:
+    put:
+      tags: [Revisión de documentos]
+      operationId: registrarRevisionDocumento
+      summary: Registrar la revisión de un documento
+      description: |
+        Marca un documento de la postulación como `APROBADO` u `OBSERVADO`. La observación es obligatoria cuando
+        el resultado es `OBSERVADO`. El servicio guarda el revisor (claim `sub`) y la fecha. Si el documento ya
+        tenía una revisión, se reemplaza; repetir la misma solicitud deja el mismo resultado.
+
+        **Rol:** coordinador. **Requisito:** RF-04.
+      parameters:
+        - $ref: '#/components/parameters/PostulacionId'
+        - $ref: '#/components/parameters/DocumentoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaRevision'
+            examples:
+              documentoObservado:
+                summary: Documento observado (200)
+                value:
+                  resultado: OBSERVADO
+                  observacion: El aval no tiene la firma del docente. Adjunta el documento firmado.
+              documentoAprobado:
+                summary: Documento aprobado (200)
+                value:
+                  resultado: APROBADO
+              observacionFaltante:
+                summary: Documento observado sin observación (400)
+                value:
+                  resultado: OBSERVADO
+      responses:
+        '200':
+          description: Revisión registrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documento'
+              example:
+                id: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+                nombre: Aval del docente de la asignatura
+                referencia: aval-docente.pdf
+                revision:
+                  resultado: OBSERVADO
+                  observacion: El aval no tiene la firma del docente. Adjunta el documento firmado.
+                  revisorId: 3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94
+                  fechaRevision: '2026-12-14T16:25:30Z'
+        '400':
+          description: Resultado no válido o documento observado sin observación.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Bad Request
+                status: 400
+                detail: Revisa los campos de la solicitud.
+                instance: /api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision
+                errores:
+                  - campo: observacion
+                    mensaje: La observación es obligatoria cuando el documento queda observado.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: La postulación no existe o el documento no pertenece a ella.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                type: about:blank
+                title: Not Found
+                status: 404
+                detail: Documento inexistente en la postulación.
+                instance: /api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/5e2c9a71-8b4d-4f03-a6e1-3d7b0c9f2a58/revision
+        '429':
+          $ref: '#/components/responses/CuotaExcedida'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+components:
+  securitySchemes:
+    bearerJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Token de acceso de Keycloak (realm `sgac`) en la cabecera `Authorization: Bearer <token>`.
+        El gateway y el servicio validan la firma con el JWKS de Keycloak, la expiración (5 minutos) y el emisor
+        (`http://localhost:8080/auth/realms/sgac` en el entorno local). La identidad se toma de `sub` y los roles de
+        `realm_access.roles` (`estudiante`, `docente`, `coordinador`, `comision`, `decano`, `administrador`).
+        Sin token, o con un token vencido, mal firmado o de otro emisor, la respuesta es `401` con la cabecera
+        `WWW-Authenticate: Bearer`. Con un token válido pero sin el rol que exige la operación, la respuesta es `403`.
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página, empezando en 0.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+      example: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Cantidad de elementos por página.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    ConvocatoriaId:
+      name: convocatoriaId
+      in: path
+      required: true
+      description: Identificador de la convocatoria.
+      schema:
+        type: string
+        format: uuid
+      example: 1ca8f327-73fc-4166-a092-36c3d29c9511
+    PostulacionId:
+      name: postulacionId
+      in: path
+      required: true
+      description: Identificador de la postulación.
+      schema:
+        type: string
+        format: uuid
+      example: 57021344-bbc4-4fd0-841c-e73b5b22a108
+    DocumentoId:
+      name: documentoId
+      in: path
+      required: true
+      description: Identificador del documento dentro de la postulación.
+      schema:
+        type: string
+        format: uuid
+      example: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+  headers:
+    Location:
+      description: Ruta del recurso creado.
+      required: true
+      schema:
+        type: string
+        format: uri-reference
+  schemas:
+    NuevaConvocatoria:
+      type: object
+      required: [asignatura, requisitos, cupos, fechaInicio, fechaFin]
+      properties:
+        asignatura:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Nombre de la asignatura de la ayudantía.
+          example: Aplicaciones Distribuidas
+        requisitos:
+          type: array
+          minItems: 1
+          description: Requisitos que debe cumplir el postulante, tal como se publican.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+          example:
+            - Matrícula regular en el periodo vigente
+            - Nota mínima de 8,00 en la asignatura
+        cupos:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Número de ayudantes que se designarán.
+          example: 2
+        fechaInicio:
+          type: string
+          format: date-time
+          description: Inicio del plazo de postulación (UTC).
+          example: '2026-12-07T13:00:00Z'
+        fechaFin:
+          type: string
+          format: date-time
+          description: Fin del plazo de postulación (UTC). Debe ser posterior a `fechaInicio`.
+          example: '2026-12-12T04:59:59Z'
+    Convocatoria:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              format: uuid
+              readOnly: true
+              example: 1ca8f327-73fc-4166-a092-36c3d29c9511
+        - $ref: '#/components/schemas/NuevaConvocatoria'
+    DocumentoAdjunto:
+      type: object
+      required: [nombre, referencia]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Tipo de documento requerido por la convocatoria.
+          example: Solicitud de ayudantía
+        referencia:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Nombre o ruta del archivo cargado por el estudiante.
+          example: solicitud-ayudantia.pdf
+    NuevaPostulacion:
+      type: object
+      required: [convocatoriaId, documentos]
+      properties:
+        convocatoriaId:
+          type: string
+          format: uuid
+          example: 1ca8f327-73fc-4166-a092-36c3d29c9511
+        documentos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/DocumentoAdjunto'
+    NuevaRevision:
+      type: object
+      required: [resultado]
+      properties:
+        resultado:
+          $ref: '#/components/schemas/ResultadoRevision'
+        observacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Motivo de la observación. Obligatoria cuando `resultado` es `OBSERVADO`.
+          example: El aval no tiene la firma del docente. Adjunta el documento firmado.
+    ResultadoRevision:
+      type: string
+      enum: [APROBADO, OBSERVADO]
+      description: Resultado de la revisión de un documento por la coordinación.
+      example: OBSERVADO
+    Revision:
+      type: object
+      required: [resultado, revisorId, fechaRevision]
+      properties:
+        resultado:
+          $ref: '#/components/schemas/ResultadoRevision'
+        observacion:
+          type: string
+          maxLength: 500
+          description: Presente cuando el documento quedó observado.
+          example: El aval no tiene la firma del docente. Adjunta el documento firmado.
+        revisorId:
+          type: string
+          minLength: 1
+          description: Claim `sub` del coordinador que revisó el documento.
+          example: 3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94
+        fechaRevision:
+          type: string
+          format: date-time
+          example: '2026-12-14T16:25:30Z'
+    Documento:
+      allOf:
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              format: uuid
+              readOnly: true
+              example: a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43
+        - $ref: '#/components/schemas/DocumentoAdjunto'
+        - type: object
+          properties:
+            revision:
+              $ref: '#/components/schemas/Revision'
+    Postulacion:
+      type: object
+      required: [id, convocatoriaId, estudianteId, documentos, estado, validacion, fechaRegistro]
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 57021344-bbc4-4fd0-841c-e73b5b22a108
+        convocatoriaId:
+          type: string
+          format: uuid
+          example: 1ca8f327-73fc-4166-a092-36c3d29c9511
+        estudianteId:
+          type: string
+          minLength: 1
+          description: Claim `sub` del estudiante que envió la postulación.
+          example: e6bbf69b-beba-4ad9-a2f9-bfa532ec4970
+        documentos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Documento'
+        estado:
+          type: string
+          enum: [ENVIADA]
+          description: Estado de la postulación. Los estados posteriores se definen con Evaluación (RF-06 a RF-08).
+          example: ENVIADA
+        validacion:
+          type: string
+          enum: [PENDIENTE, VALIDADA, SIN_REGISTRO]
+          description: |
+            Resultado de la verificación académica en Elegibilidad (RF-03). `PENDIENTE` mientras el SGA no responde
+            (RNF-04), `VALIDADA` cuando Elegibilidad devolvió el resultado de los requisitos y `SIN_REGISTRO` cuando
+            el estudiante no tiene registro académico.
+          example: PENDIENTE
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-12-09T15:42:10Z'
+    Pagina:
+      type: object
+      required: [pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        pagina:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 0
+        tamano:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        totalElementos:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 2
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+          example: 1
+    PaginaConvocatorias:
+      allOf:
+        - type: object
+          required: [contenido]
+          properties:
+            contenido:
+              type: array
+              items:
+                $ref: '#/components/schemas/Convocatoria'
+        - $ref: '#/components/schemas/Pagina'
+    PaginaPostulaciones:
+      allOf:
+        - type: object
+          required: [contenido]
+          properties:
+            contenido:
+              type: array
+              items:
+                $ref: '#/components/schemas/Postulacion'
+        - $ref: '#/components/schemas/Pagina'
+    Problema:
+      type: object
+      description: Formato único de error del SGAC (RFC 9457), común al gateway y a Postulaciones.
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: Tipo del problema. `about:blank` cuando el código HTTP basta para describirlo.
+          example: about:blank
+        title:
+          type: string
+          minLength: 1
+          description: Frase estándar del código HTTP.
+          example: Bad Request
+        status:
+          type: integer
+          format: int32
+          minimum: 400
+          maximum: 599
+          example: 400
+        detail:
+          type: string
+          minLength: 1
+          description: Explicación para el usuario.
+          example: Revisa los campos de la solicitud.
+        instance:
+          type: string
+          format: uri-reference
+          description: Ruta de la solicitud que produjo el error.
+          example: /api/v1/postulaciones
+        errores:
+          type: array
+          description: Errores de validación por campo. Solo aparece en las respuestas 400.
+          items:
+            $ref: '#/components/schemas/ErrorCampo'
+    ErrorCampo:
+      type: object
+      required: [campo, mensaje]
+      properties:
+        campo:
+          type: string
+          minLength: 1
+          example: documentos
+        mensaje:
+          type: string
+          minLength: 1
+          example: no debe estar vacío
+  responses:
+    IdentificadorInvalido:
+      description: El identificador de la ruta no es un UUID válido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: El cuerpo o los parámetros no son válidos.
+            instance: /api/v1/postulaciones/postulacion-123
+            errores:
+              - campo: postulacionId
+                mensaje: Comprueba el formato y el rango.
+    NoAutenticado:
+      description: Falta el token o no es válido (firma, expiración o emisor).
+      headers:
+        WWW-Authenticate:
+          description: Esquema de autenticación esperado.
+          schema:
+            type: string
+            example: Bearer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Unauthorized
+            status: 401
+            detail: Se requiere un token válido. Inicia sesión e intenta de nuevo.
+            instance: /api/v1/postulaciones
+    SinPermiso:
+      description: El token es válido, pero el rol no permite la operación.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Forbidden
+            status: 403
+            detail: No tienes permiso para esta operación.
+            instance: /api/v1/convocatorias
+    CuotaExcedida:
+      description: Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).
+      headers:
+        Retry-After:
+          description: Segundos que se deben esperar antes de reintentar.
+          schema:
+            type: integer
+            format: int32
+            example: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Too Many Requests
+            status: 429
+            detail: Superaste el límite de solicitudes. Intenta de nuevo en 1 s.
+            instance: /api/v1/postulaciones
+    ErrorInterno:
+      description: Error no previsto en el servicio. No expone detalles internos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Internal Server Error
+            status: 500
+            detail: Ocurrió un error inesperado. Intenta de nuevo más tarde.
+            instance: /api/v1/postulaciones
+    ServicioNoDisponible:
+      description: Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            type: about:blank
+            title: Service Unavailable
+            status: 503
+            detail: El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.
+            instance: /api/v1/postulaciones

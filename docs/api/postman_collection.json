@@ -1,0 +1,2754 @@
+{
+  "info": {
+    "_postman_id": "600b577c-df2e-5631-9ee2-1b04c6911d3f",
+    "name": "SGAC - API del servicio de Postulaciones v1.0.0",
+    "description": "Colección generada a partir de docs/api/openapi.yaml. Cada solicitud usa la ruta, el método, el cuerpo y las respuestas de ejemplo del contrato.\n\nVariables del entorno «SGAC - Local (gateway)»: baseUrl (URL del API Gateway) y token (JWT de acceso de Keycloak). El token se obtiene fuera de esta colección con POST {{baseUrl}}/auth/realms/sgac/protocol/openid-connect/token (grant_type=password, client_id=sgac-pruebas) usando los usuarios de prueba del realm, y dura 5 minutos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Convocatorias",
+      "description": "Publicación y consulta de convocatorias a ayudantías de cátedra (RF-01).",
+      "item": [
+        {
+          "id": "bd3c244d-407b-5764-93f3-df4feb517355",
+          "name": "Listar convocatorias (listarConvocatorias)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "convocatorias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Número de página, empezando en 0."
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página."
+                }
+              ]
+            },
+            "description": "Devuelve las convocatorias publicadas, ordenadas por fecha de inicio. Permite al estudiante conocer la\nasignatura, los requisitos, los cupos y el plazo de postulación.\n\n**Rol:** cualquier usuario autenticado. **Requisito:** RF-01."
+          },
+          "response": [
+            {
+              "id": "8a94ded4-c46b-539b-a704-02b1a9feb90e",
+              "name": "200 - Página de convocatorias.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n      \"asignatura\": \"Aplicaciones Distribuidas\",\n      \"requisitos\": [\n        \"Matrícula regular en el periodo vigente\",\n        \"Nota mínima de 8,00 en la asignatura\",\n        \"Promedio general superior al promedio de la carrera\"\n      ],\n      \"cupos\": 2,\n      \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n      \"fechaFin\": \"2026-12-12T04:59:59Z\"\n    },\n    {\n      \"id\": \"8d3b6f12-4e7a-4c59-b1d8-0f2a9c6e5b74\",\n      \"asignatura\": \"Estructuras de Datos\",\n      \"requisitos\": [\n        \"Matrícula regular en el periodo vigente\",\n        \"Nota mínima de 8,00 en la asignatura\"\n      ],\n      \"cupos\": 1,\n      \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n      \"fechaFin\": \"2026-12-12T04:59:59Z\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 20,\n  \"totalElementos\": 2,\n  \"totalPaginas\": 1\n}"
+            },
+            {
+              "id": "cb4ce0be-0009-5466-8c9e-daef8f42674a",
+              "name": "400 - Parámetros de paginación fuera de rango.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "101",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"El cuerpo o los parámetros no son válidos.\",\n  \"instance\": \"/api/v1/convocatorias\",\n  \"errores\": [\n    {\n      \"campo\": \"size\",\n      \"mensaje\": \"Comprueba el formato y el rango.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "aaee5b38-8b8c-5399-9297-e560e0cefcbd",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "33e662fa-cc26-5e02-905e-ca92e377eed6",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "2d82d370-f6a7-5d31-a3d8-e3cf572ce585",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "92aa47df-dc88-5d1a-8775-880c2479c1e7",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "aa563eba-8580-5985-adf8-fca3765894d0",
+          "name": "Publicar una convocatoria (publicarConvocatoria)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/convocatorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "convocatorias"
+              ]
+            },
+            "description": "Registra una convocatoria con su asignatura, requisitos, cupos y plazo. La fecha de fin debe ser posterior\na la de inicio. Una convocatoria incompleta se rechaza con la lista de campos que faltan.\n\n**Rol:** coordinador. **Requisito:** RF-01.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "0d71868c-f29b-5594-b464-a8157dffc260",
+              "name": "201 - Convocatoria publicada.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511"
+                }
+              ],
+              "body": "{\n  \"id\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}"
+            },
+            {
+              "id": "5cdec09f-9172-51fa-909a-bcd79e870342",
+              "name": "400 - Faltan campos obligatorios o el plazo no es válido.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\"\n  ],\n  \"cupos\": 0,\n  \"fechaInicio\": \"2026-12-12T04:59:59Z\",\n  \"fechaFin\": \"2026-12-07T13:00:00Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Revisa los campos de la solicitud.\",\n  \"instance\": \"/api/v1/convocatorias\",\n  \"errores\": [\n    {\n      \"campo\": \"cupos\",\n      \"mensaje\": \"debe ser mayor que 0\"\n    },\n    {\n      \"campo\": \"periodoValido\",\n      \"mensaje\": \"La fecha de fin debe ser posterior a la de inicio.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "fbff92ec-704a-5cff-b0f9-c5f48b0394fe",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "d2ba34c3-2478-5b29-b384-a8bee1a561e6",
+              "name": "403 - El token es válido, pero el rol no permite la operación.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"No tienes permiso para esta operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+            },
+            {
+              "id": "ef81013c-7ebf-5cb2-8f14-8e1584950da1",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "4a77fd56-305c-5a0d-a3eb-29c683ad70ef",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "7c926140-33be-5bf4-950f-bd2cb044cdee",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "6fb5482a-be2e-5d7a-a9ad-1916174e927b",
+          "name": "Consultar una convocatoria (consultarConvocatoria)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "convocatorias",
+                "1ca8f327-73fc-4166-a092-36c3d29c9511"
+              ]
+            },
+            "description": "Devuelve el detalle de una convocatoria para que el estudiante revise sus requisitos y su plazo antes\nde postular.\n\n**Rol:** cualquier usuario autenticado. **Requisito:** RF-01."
+          },
+          "response": [
+            {
+              "id": "75b86771-6e80-5dd1-84ac-5ed3d1b8a313",
+              "name": "200 - Convocatoria encontrada.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"asignatura\": \"Aplicaciones Distribuidas\",\n  \"requisitos\": [\n    \"Matrícula regular en el periodo vigente\",\n    \"Nota mínima de 8,00 en la asignatura\",\n    \"Promedio general superior al promedio de la carrera\"\n  ],\n  \"cupos\": 2,\n  \"fechaInicio\": \"2026-12-07T13:00:00Z\",\n  \"fechaFin\": \"2026-12-12T04:59:59Z\"\n}"
+            },
+            {
+              "id": "15f52d7a-a80d-5055-9a1d-a95b938632c1",
+              "name": "400 - El identificador de la convocatoria no es un UUID válido.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/convocatoria-1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "convocatoria-1"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"El cuerpo o los parámetros no son válidos.\",\n  \"instance\": \"/api/v1/convocatorias/convocatoria-1\",\n  \"errores\": [\n    {\n      \"campo\": \"convocatoriaId\",\n      \"mensaje\": \"Comprueba el formato y el rango.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "c3bebda3-adf0-5587-ab6f-3a509f2cc6a5",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "6c7fe981-45e8-5325-bf32-68eb70d2e268",
+              "name": "404 - La convocatoria no existe.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Convocatoria inexistente.\",\n  \"instance\": \"/api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98\"\n}"
+            },
+            {
+              "id": "b0a77b8e-bb93-5537-9ece-a46ae96e2627",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "0b0e3fe1-e104-5b1a-87f7-e402616c7610",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511"
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "5166c4e2-9f00-5b28-b1c9-797324901e97",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Postulaciones",
+      "description": "Envío y consulta de postulaciones de los estudiantes (RF-02, RF-05a).",
+      "item": [
+        {
+          "id": "7d0af41f-3636-597f-92be-c75bebf9e774",
+          "name": "Enviar una postulación (enviarPostulacion)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones"
+              ]
+            },
+            "description": "Registra la postulación del estudiante autenticado a una convocatoria abierta, con los documentos\nrequeridos. El estudiante se toma del claim `sub` del token. La postulación queda en estado `ENVIADA`\ncon la validación académica `PENDIENTE` hasta que Elegibilidad responda (RF-03, RNF-04).\nSolo se admite una postulación por estudiante y convocatoria.\n\n**Rol:** estudiante. **Requisito:** RF-02.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "5d4761da-1d2a-58e4-b229-079ec96ab363",
+              "name": "201 - Postulación recibida.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108"
+                }
+              ],
+              "body": "{\n  \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"estudianteId\": \"e6bbf69b-beba-4ad9-a2f9-bfa532ec4970\",\n  \"documentos\": [\n    {\n      \"id\": \"d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16\",\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"id\": \"a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43\",\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ],\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"PENDIENTE\",\n  \"fechaRegistro\": \"2026-12-09T15:42:10Z\"\n}"
+            },
+            {
+              "id": "1037d256-4312-59e1-8109-3e483db0a61d",
+              "name": "400 - Falta la convocatoria o la lista de documentos está vacía.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Revisa los campos de la solicitud.\",\n  \"instance\": \"/api/v1/postulaciones\",\n  \"errores\": [\n    {\n      \"campo\": \"documentos\",\n      \"mensaje\": \"no debe estar vacío\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "d9fa9d9f-d781-559e-a928-15a27d201e8f",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "0be28108-bea1-5fab-9f22-110c534e8004",
+              "name": "403 - El token es válido, pero el rol no permite la operación.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"No tienes permiso para esta operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+            },
+            {
+              "id": "4010fadd-a330-5ddc-806f-b9a522c22fc7",
+              "name": "404 - La convocatoria indicada no existe.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Convocatoria inexistente.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "5452f69a-7b2f-55ff-824c-edfc830e371f",
+              "name": "409 - El estudiante ya tiene una postulación en esa convocatoria; se conserva la original.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Conflict\",\n  \"status\": 409,\n  \"detail\": \"La postulación ya existe.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "6376fa01-cef8-50d7-9650-e00363807b2d",
+              "name": "422 - La convocatoria no está dentro de su plazo de postulación.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unprocessable Entity\",\n  \"status\": 422,\n  \"detail\": \"La convocatoria está fuera de plazo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "06746b0c-827b-56f1-99ae-3978df328a45",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "f42423e7-f4af-5572-912a-98a68630624c",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "cbfb9e76-ae4c-5bf0-87cf-a9a126f6c10f",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"documentos\": [\n    {\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\"\n    },\n    {\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "16f4e9e0-d5a8-5655-8cf9-48c1c199e934",
+          "name": "Consultar el estado de una postulación (consultarPostulacion)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones",
+                "57021344-bbc4-4fd0-841c-e73b5b22a108"
+              ]
+            },
+            "description": "Devuelve el último estado registrado de la postulación, el resultado de la validación académica y las\nobservaciones de cada documento revisado. Solo la consulta su titular o un coordinador.\n\n**Rol:** estudiante titular o coordinador. **Requisito:** RF-05a (y la consulta de observaciones de RF-04)."
+          },
+          "response": [
+            {
+              "id": "9be43d62-8a4f-5705-be5c-266b5e7aee6f",
+              "name": "200 - Postulación encontrada.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n  \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n  \"estudianteId\": \"e6bbf69b-beba-4ad9-a2f9-bfa532ec4970\",\n  \"documentos\": [\n    {\n      \"id\": \"d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16\",\n      \"nombre\": \"Solicitud de ayudantía\",\n      \"referencia\": \"solicitud-ayudantia.pdf\",\n      \"revision\": {\n        \"resultado\": \"APROBADO\",\n        \"revisorId\": \"3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94\",\n        \"fechaRevision\": \"2026-12-14T16:20:00Z\"\n      }\n    },\n    {\n      \"id\": \"a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43\",\n      \"nombre\": \"Aval del docente de la asignatura\",\n      \"referencia\": \"aval-docente.pdf\",\n      \"revision\": {\n        \"resultado\": \"OBSERVADO\",\n        \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\",\n        \"revisorId\": \"3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94\",\n        \"fechaRevision\": \"2026-12-14T16:25:30Z\"\n      }\n    }\n  ],\n  \"estado\": \"ENVIADA\",\n  \"validacion\": \"VALIDADA\",\n  \"fechaRegistro\": \"2026-12-09T15:42:10Z\"\n}"
+            },
+            {
+              "id": "644b3738-5e12-5136-98eb-20ad88f9e6ff",
+              "name": "400 - El identificador de la ruta no es un UUID válido.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/postulacion-123",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "postulacion-123"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"El cuerpo o los parámetros no son válidos.\",\n  \"instance\": \"/api/v1/postulaciones/postulacion-123\",\n  \"errores\": [\n    {\n      \"campo\": \"postulacionId\",\n      \"mensaje\": \"Comprueba el formato y el rango.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "babe09d0-aa3d-54d5-99f6-88f0bd478905",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "f58f4df7-278c-5657-8f72-3e0a2a391983",
+              "name": "403 - El usuario no es el titular de la postulación ni coordinador.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"No puedes consultar esta postulación.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108\"\n}"
+            },
+            {
+              "id": "affcfd28-8281-5798-90d8-a166c4ba36d5",
+              "name": "404 - La postulación no existe.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/c4b9e7a2-1d3f-4a68-9e0b-7f5c2a8d6e31",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "c4b9e7a2-1d3f-4a68-9e0b-7f5c2a8d6e31"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Postulación inexistente.\",\n  \"instance\": \"/api/v1/postulaciones/c4b9e7a2-1d3f-4a68-9e0b-7f5c2a8d6e31\"\n}"
+            },
+            {
+              "id": "a340715c-634a-50a4-9fc7-8c51dfa91e7d",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "6b32e6cf-be12-5bdd-b504-29b062ae93c9",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "0da788d0-eb17-553e-bdb5-32766e562ce2",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108"
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Revisión de documentos",
+      "description": "Revisión de los documentos adjuntos por la coordinación de carrera (RF-04).",
+      "item": [
+        {
+          "id": "0d812eb4-7ca0-5ce2-81ba-d266682de643",
+          "name": "Listar las postulaciones de una convocatoria (listarPostulacionesDeConvocatoria)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "convocatorias",
+                "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                "postulaciones"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Número de página, empezando en 0."
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página."
+                }
+              ]
+            },
+            "description": "Devuelve las postulaciones recibidas en una convocatoria, ordenadas por fecha de registro, con sus\ndocumentos y el resultado de revisión de cada uno. La coordinación la usa para revisar los anexos.\n\n**Rol:** coordinador. **Requisito:** RF-04."
+          },
+          "response": [
+            {
+              "id": "bac0d0fe-456f-507c-b2e7-1f4e665035e0",
+              "name": "200 - Página de postulaciones de la convocatoria.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"57021344-bbc4-4fd0-841c-e73b5b22a108\",\n      \"convocatoriaId\": \"1ca8f327-73fc-4166-a092-36c3d29c9511\",\n      \"estudianteId\": \"e6bbf69b-beba-4ad9-a2f9-bfa532ec4970\",\n      \"documentos\": [\n        {\n          \"id\": \"d1a4c8e2-6f3b-4a9d-8c71-2e5f9b0a3d16\",\n          \"nombre\": \"Solicitud de ayudantía\",\n          \"referencia\": \"solicitud-ayudantia.pdf\"\n        },\n        {\n          \"id\": \"a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43\",\n          \"nombre\": \"Aval del docente de la asignatura\",\n          \"referencia\": \"aval-docente.pdf\"\n        }\n      ],\n      \"estado\": \"ENVIADA\",\n      \"validacion\": \"VALIDADA\",\n      \"fechaRegistro\": \"2026-12-09T15:42:10Z\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 20,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+            },
+            {
+              "id": "9e02384c-26fd-55e1-8c32-18da3bd83d11",
+              "name": "400 - Identificador mal formado o parámetros de paginación fuera de rango.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=-1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "-1",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"El cuerpo o los parámetros no son válidos.\",\n  \"instance\": \"/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones\",\n  \"errores\": [\n    {\n      \"campo\": \"page\",\n      \"mensaje\": \"Comprueba el formato y el rango.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "e6ff2f1e-b5df-5536-9f21-a08928c82490",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "96baa1c7-bc7b-5183-b55e-bc9d16e28e64",
+              "name": "403 - El token es válido, pero el rol no permite la operación.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"No tienes permiso para esta operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+            },
+            {
+              "id": "cd95600c-3c8e-583d-b7dc-8f67051987ce",
+              "name": "404 - La convocatoria no existe.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Convocatoria inexistente.\",\n  \"instance\": \"/api/v1/convocatorias/0f8e2a6b-3c1d-4e5f-9a7b-6c4d2e1f0a98/postulaciones\"\n}"
+            },
+            {
+              "id": "c6a4c04e-a1a4-5aca-a32f-776a79813481",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "b2325f57-0d7d-5b23-8746-a472b187151b",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "d114feab-8c01-537d-89d4-eba8a840d9d8",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/convocatorias/1ca8f327-73fc-4166-a092-36c3d29c9511/postulaciones?page=0&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "convocatorias",
+                    "1ca8f327-73fc-4166-a092-36c3d29c9511",
+                    "postulaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0",
+                      "description": "Número de página, empezando en 0."
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página."
+                    }
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "a55326eb-8d3c-5bfa-8113-3fcf78c8e418",
+          "name": "Registrar la revisión de un documento (registrarRevisionDocumento)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "postulaciones",
+                "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                "documentos",
+                "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                "revision"
+              ]
+            },
+            "description": "Marca un documento de la postulación como `APROBADO` u `OBSERVADO`. La observación es obligatoria cuando\nel resultado es `OBSERVADO`. El servicio guarda el revisor (claim `sub`) y la fecha. Si el documento ya\ntenía una revisión, se reemplaza; repetir la misma solicitud deja el mismo resultado.\n\n**Rol:** coordinador. **Requisito:** RF-04.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "9548089f-dc21-5def-98fd-5c0b7db79303",
+              "name": "200 - Revisión registrada.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43\",\n  \"nombre\": \"Aval del docente de la asignatura\",\n  \"referencia\": \"aval-docente.pdf\",\n  \"revision\": {\n    \"resultado\": \"OBSERVADO\",\n    \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\",\n    \"revisorId\": \"3f9a7c21-8d4e-4b6a-9e15-6c2d8b7f0a94\",\n    \"fechaRevision\": \"2026-12-14T16:25:30Z\"\n  }\n}"
+            },
+            {
+              "id": "0cb92db3-7fe8-5841-b541-8d11e0e95184",
+              "name": "400 - Resultado no válido o documento observado sin observación.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Bad Request\",\n  \"status\": 400,\n  \"detail\": \"Revisa los campos de la solicitud.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision\",\n  \"errores\": [\n    {\n      \"campo\": \"observacion\",\n      \"mensaje\": \"La observación es obligatoria cuando el documento queda observado.\"\n    }\n  ]\n}"
+            },
+            {
+              "id": "185916ba-09e1-5fc8-a5ca-4e34a8b3726e",
+              "name": "401 - Falta el token o no es válido (firma, expiración o emisor).",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "WWW-Authenticate",
+                  "value": "Bearer"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Unauthorized\",\n  \"status\": 401,\n  \"detail\": \"Se requiere un token válido. Inicia sesión e intenta de nuevo.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "4d870207-5581-52f2-8e5c-7e3a946aefff",
+              "name": "403 - El token es válido, pero el rol no permite la operación.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Forbidden\",\n  \"status\": 403,\n  \"detail\": \"No tienes permiso para esta operación.\",\n  \"instance\": \"/api/v1/convocatorias\"\n}"
+            },
+            {
+              "id": "7994a8e1-c85c-5bb0-b1ec-9380d8c611e3",
+              "name": "404 - La postulación no existe o el documento no pertenece a ella.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/5e2c9a71-8b4d-4f03-a6e1-3d7b0c9f2a58/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "5e2c9a71-8b4d-4f03-a6e1-3d7b0c9f2a58",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"Documento inexistente en la postulación.\",\n  \"instance\": \"/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/5e2c9a71-8b4d-4f03-a6e1-3d7b0c9f2a58/revision\"\n}"
+            },
+            {
+              "id": "48f5ae9e-3613-564a-bc9b-45eb0458ef3a",
+              "name": "429 - Se superó la cuota del gateway (60 solicitudes por minuto por usuario, ráfaga de 20).",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "1"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Too Many Requests\",\n  \"status\": 429,\n  \"detail\": \"Superaste el límite de solicitudes. Intenta de nuevo en 1 s.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "0115e13c-8b78-59fe-b6b9-c96f19110b0f",
+              "name": "500 - Error no previsto en el servicio. No expone detalles internos.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Internal Server Error\",\n  \"status\": 500,\n  \"detail\": \"Ocurrió un error inesperado. Intenta de nuevo más tarde.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            },
+            {
+              "id": "8a78fd32-a1d0-5348-b915-688c480916e2",
+              "name": "503 - Postulaciones no respondió en 3 s o su disyuntor en el gateway está abierto.",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/postulaciones/57021344-bbc4-4fd0-841c-e73b5b22a108/documentos/a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43/revision",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "postulaciones",
+                    "57021344-bbc4-4fd0-841c-e73b5b22a108",
+                    "documentos",
+                    "a7e3b915-2c4d-4f86-b0e9-5d1c7a8f2b43",
+                    "revision"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resultado\": \"OBSERVADO\",\n  \"observacion\": \"El aval no tiene la firma del docente. Adjunta el documento firmado.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "body": "{\n  \"type\": \"about:blank\",\n  \"title\": \"Service Unavailable\",\n  \"status\": 503,\n  \"detail\": \"El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.\",\n  \"instance\": \"/api/v1/postulaciones\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
