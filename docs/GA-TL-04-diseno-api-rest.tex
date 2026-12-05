@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage[a4paper,top=1.8cm,bottom=1.8cm,left=2cm,right=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\Urlmuskip=0mu plus 1mu
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\{}
+\usepackage{titlesec}
+\titleformat*{\section}{\normalsize\bfseries}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\DeclareUrlCommand\ruta{\def\UrlFont{\ttfamily\small}}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries GA-TL-04 --- Taller de diseño y documentación del API REST con OpenAPI 3}\\[2pt]
+  {\small Universidad Técnica Estatal de Quevedo $\cdot$ Software $\cdot$ Aplicaciones Distribuidas $\cdot$ 7.\textsuperscript{o} nivel, paralelo B}\\[1pt]
+  {\small SÁNCHEZ VERA DARWIN JOEL $\cdot$ PFC: Sistema de Gestión de Ayudantías de Cátedra (SGAC)}\\[1pt]
+  {\small Docente: GUERRERO ULLOA GLEISTON CICERON $\cdot$ 4 de diciembre de 2026}
+\end{center}
+\vspace{-4pt}
+
+\section*{1. Servicio documentado}
+En este taller documenté el API del servicio de \textbf{Postulaciones} del SGAC. Elegí este servicio porque concentra el proceso principal del sistema: publicar convocatorias, recibir las postulaciones de los estudiantes, revisar sus documentos y consultar su estado (RF-01, RF-02, RF-04 y RF-05a). Así lo establecen el diagrama de componentes y el ADR-003 del proyecto (un ADR es un registro de una decisión de arquitectura). Además, es el servicio que recibe más peticiones durante el periodo de inscripción (RNF-02). El trabajo consta del contrato \ruta{docs/api/openapi.yaml} (OpenAPI 3.0.3), la colección \ruta{docs/api/postman_collection.json} y el entorno \ruta{docs/api/postman_environment.json} de Postman.
+
+\section*{2. Justificación del diseño}
+\textbf{Recursos y rutas.} Cada recurso se nombra con un sustantivo en plural (\ruta{convocatorias}, \ruta{postulaciones}), y la acción la indica el método HTTP, no un verbo en la ruta. Cuando un recurso depende de otro, lo ubiqué como subrecurso: las postulaciones de una convocatoria están en \ruta{/convocatorias/{convocatoriaId}/postulaciones}, y la revisión de un documento en \ruta{.../documentos/{documentoId}/revision}, en lugar de una ruta como \ruta{/revisarDocumento}. Las rutas usan los mismos prefijos que el API Gateway del proyecto ya dirige hacia Postulaciones; el gateway es la puerta de entrada que recibe todas las peticiones y las envía al servicio que corresponde.
+
+\textbf{Métodos HTTP.} GET se usa en las consultas, porque solo leen datos. POST crea convocatorias y postulaciones, ya que el identificador del nuevo registro lo asigna el servidor. PUT registra la revisión de un documento: la nueva revisión reemplaza a la anterior y enviarla dos veces produce el mismo resultado. No incluí PATCH porque el gateway solo permite GET, POST y PUT en estas rutas, ni DELETE porque ningún requisito pide eliminar convocatorias o postulaciones.
+
+\textbf{Códigos de respuesta.} 200 indica una operación exitosa y 201 una creación; en ese caso la cabecera \texttt{Location} devuelve la dirección del nuevo recurso. 400 se usa cuando los datos o parámetros no son válidos, 401 cuando el token falta o no es válido, y 404 cuando no existe el recurso cuyo identificador se envió. Por eso 404 aparece solo en las cinco operaciones que reciben un identificador: al listar o publicar convocatorias no hay un recurso que buscar. 500 cubre los errores inesperados sin mostrar detalles internos. También documenté los códigos que el proyecto ya devuelve: 403 (el rol no tiene permiso), 409 (la postulación ya existe), 422 (la convocatoria está fuera de plazo), 429 (se superó el límite de peticiones del gateway) y 503 (el servicio no está disponible).
+
+\textbf{Formato de errores.} Todos los errores tienen la misma estructura, el esquema \texttt{Problema}, basado en el estándar RFC~9457 (\ruta{application/problem+json}). Incluye el tipo de error (\texttt{type}), un título (\texttt{title}), el código (\texttt{status}), una explicación (\texttt{detail}) y la ruta que lo produjo (\texttt{instance}). En los errores de validación se agrega la lista \texttt{errores}, que indica qué campo falló y por qué. Elegí este formato porque es el que el equipo acordó en la entrega E2 y el que ya usan el gateway y la PoC (prueba de concepto); así, el cliente trata igual un error del gateway y uno del servicio.
+
+\textbf{Versionado y paginación.} La versión va en la ruta (\ruta{/api/v1}). Si más adelante hubiera un cambio incompatible, se publicaría \ruta{/api/v2} y los clientes actuales seguirían funcionando. Los dos listados están paginados para no devolver todos los registros de una vez: reciben \texttt{page} (número de página, desde 0) y \texttt{size} (elementos por página, 20 por defecto y 100 como máximo), y responden con \texttt{contenido}, \texttt{pagina}, \texttt{tamano}, \texttt{totalElementos} y \texttt{totalPaginas}.
+
+\textbf{Autenticación.} Todas las operaciones exigen un token JWT en la cabecera \texttt{Authorization} (esquema \texttt{bearerJWT}), porque el gateway pide token en todas las rutas \ruta{/api/**}. El token lo emite Keycloak, el servidor de identidad del proyecto, e indica quién es el usuario (\texttt{sub}) y qué roles tiene (\texttt{realm\_access.roles}). Cada operación señala qué rol puede usarla: cualquier usuario autenticado consulta convocatorias; el coordinador las publica y revisa documentos; el estudiante envía su postulación, y una postulación solo la consultan su titular o un coordinador.
+
+\textbf{Relación con la PoC.} Cuatro de las siete operaciones ya están programadas en la PoC, dentro de la carpeta \ruta{src/postulaciones/}. Para la PE-U2 falta implementar la consulta de una convocatoria, el listado de postulaciones por convocatoria y la revisión de documentos (cada documento necesita su propio identificador y su revisión), además de responder los errores 500 con el formato \texttt{Problema}.
+
+\section*{3. Trazabilidad de endpoints y requisitos funcionales}
+La tabla relaciona cada endpoint del contrato con el requisito funcional que atiende.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{7.6cm}Ll@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Qué permite hacer} & \textbf{RF} \\
+\midrule
+GET  & \ruta{/api/v1/convocatorias} & Listar convocatorias (paginado) & RF-01 \\
+POST & \ruta{/api/v1/convocatorias} & Publicar una convocatoria & RF-01 \\
+GET  & \ruta{/api/v1/convocatorias/{convocatoriaId}} & Consultar requisitos y plazo de una convocatoria & RF-01 \\
+GET  & \ruta{/api/v1/convocatorias/{convocatoriaId}/postulaciones} & Listar postulaciones para revisar sus documentos (paginado) & RF-04 \\
+POST & \ruta{/api/v1/postulaciones} & Enviar una postulación con sus documentos & RF-02 \\
+GET  & \ruta{/api/v1/postulaciones/{postulacionId}} & Consultar estado, validación y observaciones & RF-05a, RF-04 \\
+PUT  & \ruta{/api/v1/postulaciones/{postulacionId}/documentos/{documentoId}/revision} & Aprobar u observar un documento & RF-04 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\vspace{-6pt}
+{\footnotesize Según el ADR-003, RF-05 se dividió en dos partes: Postulaciones atiende la consulta del estado (RF-05a) y Notificaciones el envío de avisos (RF-05b).}
+
+\section*{4. Tabla de aportes}
+La actividad es individual, por lo que la tabla tiene un solo integrante. Aparte, indico los insumos del PFC que reutilicé, con su autor según el historial del repositorio \ruta{AD_TA-PFC-E1}. Son trabajos anteriores a este taller.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+\textbf{Integrante} & \textbf{Aporte en GA-TL-04} \\
+\midrule
+SÁNCHEZ VERA DARWIN JOEL & Análisis del PFC y elección del servicio; diseño del contrato OpenAPI; colección y entorno de Postman; validación en Swagger Editor; redacción de este documento y del PDF para el SGA. \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Insumos reutilizados del PFC}} \\
+QUINTERO RICO LUIS DAVID & Primer borrador del contrato de la PoC (rama \ruta{feat/E2-61-openapi-poc}, commit \texttt{351d999}). \\
+MUÑOZ VERA MELANIE MICHELLE & Implementación del servicio de Postulaciones en Spring Boot (rama \ruta{feat/E2-63-postulaciones}, commit \texttt{46755cb}). \\
+SÁNCHEZ VERA DARWIN JOEL & API Gateway, configuración de Keycloak, ADR-003/006/007 y acuerdo técnico de E2 (rama \ruta{feat/E2-arquitectura-gateway-darwin}). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{5. Declaración de uso de inteligencia artificial}
+Se utilizó Claude (Anthropic) como herramienta de apoyo complementario durante el desarrollo de esta actividad. Las decisiones de diseño se fundamentaron en la arquitectura, los ADR y el código existente del PFC. Asimismo, se realizaron las comprobaciones correspondientes mediante herramientas de validación. El estudiante asume la responsabilidad del contenido y de la versión final entregada.
+
+\end{document}
